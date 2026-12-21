@@ -18,6 +18,31 @@ BASE = "https://arapheno.1001genomes.org/rest"
 os.makedirs("data", exist_ok=True)
 os.makedirs("figures", exist_ok=True)
 
+# Use the Windows/macOS certificate store, which fixes "certificate verify failed".
+try:
+    import truststore
+    truststore.inject_into_ssl()
+except ImportError:
+    pass
+
+
+def fetch(url, local):
+    """Read `local` if it exists; otherwise download `url` and save it there."""
+    if os.path.exists(local):
+        print("Using saved file", local)
+        return pd.read_csv(local)
+    try:
+        df = pd.read_csv(url)
+    except Exception as e:
+        raise SystemExit(
+            f"\nCould not download:\n  {url}\n({type(e).__name__}: {e})\n\n"
+            f"Fix: run  pip install truststore  and try again.\n"
+            f"Or open that link in your browser, save the file as\n  {local}\n"
+            f"and run this script again.")
+    df.to_csv(local, index=False)
+    return df
+
+
 
 def find_col(df, *words):
     for c in df.columns:
@@ -41,8 +66,7 @@ if __name__ == "__main__":
         raise SystemExit("Open this file and put your phenotype IDs in STRESSES first.")
     parts = []
     for stress, pid in STRESSES.items():
-        raw = pd.read_csv(f"{BASE}/phenotype/{pid}/values.csv")
-        raw.to_csv(f"data/raw_{stress}_{pid}.csv", index=False)
+        raw = fetch(f"{BASE}/phenotype/{pid}/values.csv", f"data/raw_{stress}_{pid}.csv")
         t = tidy_one(raw, stress)
         parts.append(t)
         print(f"{stress} (ID {pid}): {len(raw)} rows -> {len(t)} accessions")
