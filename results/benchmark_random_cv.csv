@@ -1,0 +1,6 @@
+stress,phenotyped,matched,dropped,rho_mean,rho_sd
+iron_def,225,129,96,0.176,0.136
+lead_soil,205,81,124,0.031,0.262
+molybdate,350,149,201,0.36,0.123
+salt,326,135,191,-0.037,0.157
+zinc_def,229,128,101,0.188,0.153

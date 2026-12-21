@@ -1,0 +1,5 @@
+
+SNPs in file: 10,709,949
+After keeping every 100th: 107,100
+After MAF > 0.05: 17,750
+Accessions: 1,135
