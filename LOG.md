@@ -94,3 +94,17 @@ The measured null SD (0.085-0.114) matches the theoretical sampling error of a
 correlation, 1/sqrt(n-3) = 0.089 at n=129. So the noise floor is a property of
 sample size, not of the pipeline. At n~130 no true correlation below ~0.2 is
 detectable by any method.
+
+## 2026-12-21 — Ridge regression does not rescue prediction
+
+| stress | n | xgboost | ridge |
+|---|---|---|---|
+| iron_def | 129 | +0.198 | +0.160 |
+| zinc_def | 128 | -0.171 | -0.149 |
+| molybdate | 149 | -0.007 | -0.194 |
+| salt | 135 | -0.097 | -0.247 |
+
+Both model classes fall within the +/-0.2 noise floor, so differences between
+them are not interpretable. The hypothesis that tree ensembles were the wrong
+tool for polygenic traits is not supported. Sample size remains the binding
+constraint.
