@@ -1,0 +1,4 @@
+data/1001_SNP_MATRIX/
+data/*.tar.gz
+data/*.hdf5
+data/X.pkl
