@@ -1,0 +1,5 @@
+stress,n,random_pooled,random_fold_mean,random_fold_sd,grouped_pooled,grouped_fold_mean,grouped_fold_sd,drop
+iron_def,129,0.157,0.164,0.087,0.204,0.19,0.218,-0.048
+molybdate,149,0.204,0.256,0.099,-0.002,0.029,0.146,0.206
+salt,135,-0.039,-0.038,0.083,-0.092,0.109,0.017,0.053
+zinc_def,128,0.02,-0.0,0.111,-0.174,-0.096,0.07,0.194

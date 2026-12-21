@@ -70,3 +70,27 @@
 
 \- Kept every 100th SNP -> 107,100. Removed MAF
 
+## 2026-12-21 — Shuffled-label controls: no stress passes the gate
+
+Ran 100 within-ancestry-group shuffles per stress under grouped 3-fold CV.
+Observed scores recomputed with the same faster model settings (150 trees,
+max_bin=16) so observed and null are directly comparable.
+
+| stress | n | observed | null mean | null sd | p |
+|---|---|---|---|---|---|
+| iron_def | 129 | +0.198 | +0.074 | 0.095 | 0.099 |
+| salt | 135 | -0.097 | -0.124 | 0.087 | 0.356 |
+| molybdate | 149 | -0.007 | -0.044 | 0.114 | 0.386 |
+| zinc_def | 128 | -0.171 | -0.056 | 0.085 | 0.960 |
+
+NONE pass the pre-registered gate (p < 0.05). Iron deficiency is closest at
+p = 0.099.
+
+Key observation: null distributions are not centred on zero (iron +0.074,
+salt -0.124), because shuffling within ancestry groups preserves group mean
+tolerance. Comparing observed scores to zero would have been wrong.
+
+The measured null SD (0.085-0.114) matches the theoretical sampling error of a
+correlation, 1/sqrt(n-3) = 0.089 at n=129. So the noise floor is a property of
+sample size, not of the pipeline. At n~130 no true correlation below ~0.2 is
+detectable by any method.
