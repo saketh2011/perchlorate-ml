@@ -24,8 +24,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-# Dropped by the PLAN.md rule: fewer than 100 matched accessions.
-DROP = ["lead_soil"]
+# PLAN.md rule, applied automatically to whichever panel is loaded.
+MIN_ACCESSIONS = 100
 
 PARAMS = dict(n_estimators=400, max_depth=3, learning_rate=0.05, subsample=0.8,
               colsample_bytree=0.2, tree_method="hist", random_state=0)
@@ -66,12 +66,13 @@ if __name__ == "__main__":
 
     rows, oof = [], {}
     for stress, d in tidy.groupby("stress"):
-        if stress in DROP:
-            print(f"{stress}: skipped (dropped by PLAN.md rule)")
-            continue
         y = d.set_index("accession_id")["value"]
         y.index = y.index.astype(str)
         y = y.loc[y.index.intersection(X.index)]
+        if len(y) < MIN_ACCESSIONS:
+            print(f"{stress:<11} n={len(y):>4}   SKIPPED: under the "
+                  f"{MIN_ACCESSIONS}-accession minimum")
+            continue
         y = rint(y)
 
         # matched random folds, so only the grouping differs

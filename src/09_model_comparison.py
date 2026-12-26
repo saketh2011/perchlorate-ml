@@ -25,7 +25,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-DROP = ["lead_soil"]
+# PLAN.md rule, applied automatically to whichever panel is loaded.
+MIN_ACCESSIONS = 100
 ALPHAS = [1e2, 3e2, 1e3, 3e3, 1e4, 3e4, 1e5]      # shrinkage strengths to try
 XGB = dict(n_estimators=150, max_depth=3, learning_rate=0.05, subsample=0.8,
            colsample_bytree=0.2, tree_method="hist", max_bin=16,
@@ -89,11 +90,13 @@ if __name__ == "__main__":
 
     rows_out = []
     for stress, d in tidy.groupby("stress"):
-        if stress in DROP:
-            continue
         y = d.set_index("accession_id")["value"]
         y.index = y.index.astype(str)
-        y = rint(y.loc[y.index.intersection(X.index)])
+        y = y.loc[y.index.intersection(X.index)]
+        if len(y) < MIN_ACCESSIONS:
+            print(f"{stress:<11} n={len(y):>4}   SKIPPED: under the {MIN_ACCESSIONS}-accession minimum")
+            continue
+        y = rint(y)
         rows = np.array([pos[a] for a in y.index])
         f = fold.loc[y.index].values
         yv = y.values

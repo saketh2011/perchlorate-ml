@@ -108,3 +108,88 @@ Both model classes fall within the +/-0.2 noise floor, so differences between
 them are not interpretable. The hypothesis that tree ensembles were the wrong
 tool for polygenic traits is not supported. Sample size remains the binding
 constraint.
+
+## 2026-12-23 — Switched to the imputed 2,029-accession panel
+
+Source: Arouisse et al. 2020, filter95 release (figshare 11346875),
+PLINK format, 2,815,990 SNPs. Kept every 28th -> 100,572, then MAF > 0.05
+-> 48,911 SNPs.
+
+Matched accessions per stress, old panel -> new:
+salt 135 -> 326, molybdate 149 -> 343, zinc_def 128 -> 229,
+iron_def 129 -> 225, lead_soil 81 -> 200.
+
+lead_soil was dropped earlier for having 81 matched accessions, below the
+PLAN.md minimum of 100. With the larger panel it has 200 and is reinstated.
+The rule is now applied automatically in scripts 07-09 rather than hardcoded,
+so it applies in both directions.
+
+Expected noise floor, 1/sqrt(n-3): 0.054 (molybdate) to 0.071 (lead_soil),
+down from 0.089. Smallest detectable correlation falls from ~0.21 to ~0.13-0.15.
+
+Caveat: the two panels do not share a SNP set (10.7M sequenced vs 2.8M imputed),
+so differences between panels could come from accessions or markers. If the
+larger panel yields signal, rerun restricted to shared positions to separate them.
+
+## 2026-12-26 — Gene checks
+
+Analysis A: SHAP importances from the molybdate model tested against MOT1
+(AT2G25680, chr2:10,933,005-10,934,604, TAIR10; Baxter et al. 2008).
+7 of the top 100 SNPs fall within 25 kb of MOT1 (expected 0.047), 149-fold,
+p = 0.0001 (floor with 10,000 draws). The #1 SNP genome-wide is 5 kb from the
+gene. Iron deficiency control: 0 hits, best rank #17,729.
+
+Analysis B: same importances tested against 59 anion transporter genes
+(16 nitrate, 12 sulfate, 12 chloride, 19 other) from Ensembl TAIR10 r63.
+MOT1 reproduced as a positive control. No family enriched for either stress
+(all p > 0.21). Each family also scored with the MOT1 region removed, since
+MOT1 is in the sulfate transporter family.
+
+Interpretation: the detectable variation is concentrated in one large-effect
+transporter, not spread across anion transport generally.
+
+Limitations: ~0.25 hits expected per family, so only strong enrichment is
+detectable; candidate genes found by name/description matching.
+
+## 2026-12-26 — Corrections to earlier entries
+
+Reviewing the record before writing up. Earlier entries overstated several
+things. Correcting here rather than editing them, so the history stays intact.
+
+1. MOT1 distances. An earlier note said the top SHAP SNP sits 5 kb from MOT1.
+   It does not. The #1 SNP (chr2_10908989) is 24.0 kb upstream, inside the
+   25 kb window by about 1 kb. The 5.5 kb SNP (chr2_10927521) ranks #4.
+   What is solid: four of the top five SNPs genome-wide lie within a 90 kb
+   stretch of chr2 centred on MOT1 (10,907,573 / 10,908,989 / 10,927,521 /
+   10,999,925).
+
+2. The permutation p = 0.0001 assumes the 7 window hits are independent. They
+   are not; they are one region in linkage disequilibrium, sampled repeatedly.
+   The claim that holds without that assumption: the single highest-importance
+   SNP of 48,911 fell within 25 kb of the known causal gene, probability
+   23/48,911 = 1 in 2,100 by chance.
+
+3. Pre-registration. PLAN.md pre-registers: the 100-accession minimum, one
+   primary trait per stress, ridge regression, and the full cross-stress
+   design (primary/exploratory split, Bonferroni alpha = 0.025).
+   PLAN.md does NOT pre-register the p < 0.05 within-stress gate; that was
+   written down on Dec 24, after the Dec 23-24 shuffle results. It also does
+   not contain any "exactly 2 usable stresses" fallback rule. Neither should
+   be described as pre-registered.
+
+4. PLAN.md still specifies 5 folds and the 1001 Genomes panel at every 100th
+   SNP. The analysis used 3 folds and the Arouisse 2,029 panel at every 28th
+   SNP. Both changes are logged, but PLAN.md was never amended.
+
+5. The fold change from 5 to 3 was made on Dec 21, after the Dec 20
+   random-fold benchmark scores had been seen. It was made before any
+   ancestry-grouped score existed, which is the accurate statement. An earlier
+   entry said "without looking at any model score", which is wrong.
+
+6. Scope of the conclusion. Transfer was formally tested between two traits
+   only: iron-deficiency tolerance and molybdenum accumulation. Molybdate is
+   a metal accumulation trait, not a stress tolerance trait. The supported
+   statement is "no transfer detected between iron-deficiency tolerance and
+   molybdenum accumulation", not "stress tolerance does not transfer".
+   The idea that each trait rests on its own loci is a hypothesis consistent
+   with these results, not a finding.

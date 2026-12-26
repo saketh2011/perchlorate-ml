@@ -1,0 +1,5 @@
+
+Accessions: 2,029
+SNPs in file: 2,815,990
+After keeping every 28th: 100,572
+After MAF > 0.05: 48,911

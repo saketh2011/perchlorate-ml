@@ -1,0 +1,23 @@
+gene_set,stress,genes,snps_near,hits,expected,fold,p_value
+MOT1 only (control),molybdate,1,23,7,0.05,148.9,0.0001
+MOT1 only (control),iron_def,1,23,0,0.05,0.0,1.0
+nitrate transport,molybdate,16,124,0,0.25,0.0,1.0
+nitrate transport (MOT1 region removed),molybdate,16,124,0,0.25,0.0,1.0
+nitrate transport,iron_def,16,124,0,0.25,0.0,1.0
+nitrate transport (MOT1 region removed),iron_def,16,124,0,0.25,0.0,1.0
+sulfate transport,molybdate,12,115,1,0.24,4.3,0.2133
+sulfate transport (MOT1 region removed),molybdate,12,115,1,0.24,4.3,0.213
+sulfate transport,iron_def,12,115,0,0.24,0.0,1.0
+sulfate transport (MOT1 region removed),iron_def,12,115,0,0.24,0.0,1.0
+chloride transport,molybdate,12,133,0,0.27,0.0,1.0
+chloride transport (MOT1 region removed),molybdate,12,133,0,0.27,0.0,1.0
+chloride transport,iron_def,12,133,1,0.27,3.7,0.2436
+chloride transport (MOT1 region removed),iron_def,12,133,1,0.27,3.7,0.2326
+other anion,molybdate,19,151,0,0.31,0.0,1.0
+other anion (MOT1 region removed),molybdate,19,151,0,0.31,0.0,1.0
+other anion,iron_def,19,151,0,0.31,0.0,1.0
+other anion (MOT1 region removed),iron_def,19,151,0,0.31,0.0,1.0
+all anion transport,molybdate,59,523,1,1.07,0.9,0.662
+all anion transport (MOT1 region removed),molybdate,59,523,1,1.07,0.9,0.658
+all anion transport,iron_def,59,523,1,1.07,0.9,0.6598
+all anion transport (MOT1 region removed),iron_def,59,523,1,1.07,0.9,0.6574

@@ -2,3 +2,6 @@ data/1001_SNP_MATRIX/
 data/*.tar.gz
 data/*.hdf5
 data/X.pkl
+data/arabidopsis_2029*
+data/X_2029.pkl
+data/*.gff3.gz

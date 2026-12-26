@@ -29,7 +29,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 N_SHUFFLE = int(sys.argv[1]) if len(sys.argv) > 1 else 100
-DROP = ["lead_soil"]
+# PLAN.md rule, applied automatically to whichever panel is loaded.
+MIN_ACCESSIONS = 100
 SEED = 0
 
 # Fast settings. Binary SNPs need very few histogram bins, and all cores are used.
@@ -75,11 +76,13 @@ if __name__ == "__main__":
     results, nulls = [], {}
 
     for stress, d in tidy.groupby("stress"):
-        if stress in DROP:
-            continue
         y = d.set_index("accession_id")["value"]
         y.index = y.index.astype(str)
-        y = rint(y.loc[y.index.intersection(X.index)])
+        y = y.loc[y.index.intersection(X.index)]
+        if len(y) < MIN_ACCESSIONS:
+            print(f"{stress:<11} n={len(y):>4}   SKIPPED: under the {MIN_ACCESSIONS}-accession minimum")
+            continue
+        y = rint(y)
 
         rows = np.array([pos[a] for a in y.index])
         f = fold.loc[y.index].values
