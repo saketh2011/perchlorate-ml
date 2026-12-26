@@ -105,28 +105,52 @@ for k, (ax, trait) in enumerate(zip(axes, traits)):
     ax.tick_params(labelbottom=False)
 
 # ---- gene track ----------------------------------------------------------
+# All genes are drawn, but only MOT1 and the genes hosting the top SNPs are
+# labelled -- otherwise the ~50 genes in this window are unreadable.
+top_snps = []
+if "molybdate" in imp.columns:
+    vmol = imp["molybdate"].values[sel]
+    top_snps = [p[i] for i in np.argsort(-vmol)[:LABEL_TOP]]
+
+def of_interest(s_, e_, nm):
+    if nm == GENE["name"]:
+        return True
+    return any(s_ <= q <= e_ for q in top_snps)
+
+genes = sorted(genes)
 rows, ends = [], []
-for s, e, nm in sorted(genes):
-    r = next((j for j, last in enumerate(ends) if s > last + (HI - LO) * 0.045),
-             len(ends))
+for s_, e_, nm in genes:
+    pad = (HI - LO) * 0.002
+    r = next((j for j, last in enumerate(ends) if s_ > last + pad), len(ends))
     if r == len(ends):
-        ends.append(e)
+        ends.append(e_)
     else:
-        ends[r] = e
+        ends[r] = e_
     rows.append(r)
 nrows = max(rows) + 1 if rows else 1
-for (s, e, nm), r in zip(sorted(genes), rows):
+
+lab_prev, lab_level = None, 0
+for (s_, e_, nm), r in zip(genes, rows):
     y = -r
-    hot = nm == GENE["name"]
-    gax.plot([max(s, LO), min(e, HI)], [y, y],
-             color="#b5473f" if hot else "#777777",
-             linewidth=5 if hot else 3.5, solid_capstyle="butt")
-    if nm:
-        gax.annotate(nm, ((max(s, LO) + min(e, HI)) / 2, y),
-                     textcoords="offset points", xytext=(0, 5), ha="center",
-                     fontsize=7.5, color="#b5473f" if hot else "#555555",
-                     fontweight="bold" if hot else "normal")
-gax.set_ylim(-nrows - 0.4, 0.8)
+    hot = of_interest(s_, e_, nm)
+    gax.plot([max(s_, LO), min(e_, HI)], [y, y],
+             color="#b5473f" if nm == GENE["name"] else
+                   ("#2f6b4f" if hot else "#bbbbbb"),
+             linewidth=6 if hot else 3.5, solid_capstyle="butt",
+             zorder=3 if hot else 2)
+    if hot and nm:
+        mid = (max(s_, LO) + min(e_, HI)) / 2
+        if lab_prev is not None and (mid - lab_prev) < (HI - LO) * 0.085:
+            lab_level = 1 - lab_level
+        else:
+            lab_level = 0
+        lab_prev = mid
+        gax.annotate(nm, (mid, y), textcoords="offset points",
+                     xytext=(0, 7 + lab_level * 12), ha="center", fontsize=8.5,
+                     color="#b5473f" if nm == GENE["name"] else "#2f6b4f",
+                     fontweight="bold", zorder=4)
+
+gax.set_ylim(-nrows - 0.6, 1.9)
 gax.set_yticks([])
 gax.spines[["top", "right", "left"]].set_visible(False)
 gax.set_xlim(LO, HI)
@@ -134,6 +158,10 @@ ticks = np.arange(LO, HI + 1, 25_000)
 gax.set_xticks(ticks)
 gax.set_xticklabels([f"{t/1e6:.3f}" for t in ticks], fontsize=9)
 gax.set_xlabel(f"position on chromosome {GENE['chrom']} (Mb)")
+gax.annotate(f"all {len(genes)} genes in view; only MOT1 and genes hosting a "
+             f"top-{LABEL_TOP} SNP are named",
+             (0.0, 1.06), xycoords="axes fraction", ha="left", va="bottom",
+             fontsize=8, color="#888888")
 
 fig.suptitle("Model importance clusters in the region containing MOT1",
              x=0.5, y=0.985, fontsize=13)
