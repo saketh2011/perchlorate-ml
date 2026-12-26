@@ -193,3 +193,24 @@ things. Correcting here rather than editing them, so the history stays intact.
    molybdenum accumulation", not "stress tolerance does not transfer".
    The idea that each trait rests on its own loci is a hypothesis consistent
    with these results, not a finding.
+
+## 2026-12-26 — Region lookups
+
+chr2_10908989 (rank 1, molybdate): inside BGLU14 (AT2G25630, beta glucosidase
+14, 10,908,360-10,909,880). MOT1 is 24.0 kb away. The rank-4 SNP
+(chr2_10927521) is 5.5 kb from MOT1, intergenic near emb2410.
+
+Revised wording for the MOT1 result: the model's top signals cluster in a
+~93 kb region of chr2 (10,907,573-10,999,925) that contains MOT1. The highest-
+importance SNP of 48,911 lies 24 kb from MOT1. Whether these SNPs tag the MOT1
+haplotype through linkage or mark a separate nearby variant cannot be
+determined from this data. "The model located the region containing MOT1" is
+supported; "the model found MOT1" is not.
+
+chr5 secondary peak (ranks 6-7, two adjacent SNPs at ~18,605,421 and
+~18,605,871): nearest genes PYL11 (0.7 kb) and PYL12 (1.0 kb), both ABA
+receptors; also CIPK19/CIPK20 (17-19 kb) and DOG1 (13.9 kb). ABA is central to
+abiotic stress signalling, which makes this interesting, but DOG1 is strongly
+geographically structured, so residual population structure is an alternative
+explanation. Two adjacent SNPs is one observation. Recorded as a lead, not a
+finding.
