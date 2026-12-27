@@ -99,7 +99,8 @@ for k, (ax, trait) in enumerate(zip(axes, traits)):
                      loc="left", fontsize=12, pad=14)
         best = int(np.argmax(v))
         rank = int((imp[trait].values > v[best]).sum()) + 1
-        ax.annotate(f"best SNP here ranks #{rank:,} genome-wide",
+        ax.annotate(f"best SNP in this {(HI-LO)//1000} kb view ranks "
+                    f"#{rank:,} genome-wide",
                     (0.985, 0.88), xycoords="axes fraction", ha="right",
                     fontsize=9, color="#666666")
     ax.tick_params(labelbottom=False)
@@ -150,18 +151,16 @@ for (s_, e_, nm), r in zip(genes, rows):
                      color="#b5473f" if nm == GENE["name"] else "#2f6b4f",
                      fontweight="bold", zorder=4)
 
-gax.set_ylim(-nrows - 0.6, 1.9)
+gax.set_ylim(-nrows - 0.5, 1.3)
 gax.set_yticks([])
 gax.spines[["top", "right", "left"]].set_visible(False)
 gax.set_xlim(LO, HI)
 ticks = np.arange(LO, HI + 1, 25_000)
 gax.set_xticks(ticks)
 gax.set_xticklabels([f"{t/1e6:.3f}" for t in ticks], fontsize=9)
-gax.set_xlabel(f"position on chromosome {GENE['chrom']} (Mb)")
-gax.annotate(f"all {len(genes)} genes in view; only MOT1 and genes hosting a "
-             f"top-{LABEL_TOP} SNP are named",
-             (0.0, 1.06), xycoords="axes fraction", ha="left", va="bottom",
-             fontsize=8, color="#888888")
+gax.set_xlabel(f"position on chromosome {GENE['chrom']} (Mb)\n"
+               f"gene track: all {len(genes)} genes in view; only MOT1 and "
+               f"genes containing a top-{LABEL_TOP} SNP are named")
 
 fig.suptitle("Model importance clusters in the region containing MOT1",
              x=0.5, y=0.985, fontsize=13)
