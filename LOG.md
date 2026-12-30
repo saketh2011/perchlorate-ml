@@ -214,3 +214,11 @@ abiotic stress signalling, which makes this interesting, but DOG1 is strongly
 geographically structured, so residual population structure is an alternative
 explanation. Two adjacent SNPs is one observation. Recorded as a lead, not a
 finding.
+
+## 2026-12-29 — Corrections
+
+- src/06 had the accession count hardcoded in the PCA figure title, so the
+  2,029-panel figure was captioned "1,135". Title now reads the count from the
+  data. Figure regenerated; folds and all downstream results unchanged.
+- Data Check 1 write-up quoted PC1 8.7% / PC2 3.5%, which are the 1,135-panel
+  values. The 2,029 panel gives 7.0% / 3.4%. Corrected.

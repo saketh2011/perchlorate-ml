@@ -105,7 +105,7 @@ for gi in range(N_GROUPS):
                 label=f"group {gi} (n={m.sum()})", alpha=0.75, linewidths=0)
 plt.xlabel(f"PC1 ({var[0]:.1f}% of variance)")
 plt.ylabel(f"PC2 ({var[1]:.1f}% of variance)")
-plt.title("Population structure of 1,135 Arabidopsis accessions")
+plt.title(f"Population structure of {X.shape[0]:,} Arabidopsis accessions")
 plt.legend(fontsize=7, markerscale=1.5, frameon=False)
 plt.tight_layout()
 plt.savefig("figures/pca_ancestry.png", dpi=200)
