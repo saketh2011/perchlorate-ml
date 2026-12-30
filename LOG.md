@@ -222,3 +222,24 @@ finding.
   data. Figure regenerated; folds and all downstream results unchanged.
 - Data Check 1 write-up quoted PC1 8.7% / PC2 3.5%, which are the 1,135-panel
   values. The 2,029 panel gives 7.0% / 3.4%. Corrected.
+
+## 2026-12-29 — Phase 2 accession selection
+
+Within each 2x2 cell, picked from the 12 most extreme candidates the 4 that
+maximise genome-wide pairwise diversity, rather than the 4 most extreme.
+
+Comparison, extremity alone vs extremity + diversity:
+mean pairwise difference 0.5225 -> 0.5331; ancestry groups 6 -> 7 of 9;
+anion-transporter SNPs varying 447 -> 438 of 523.
+
+The gain is marginal: the extremity-only set was already diverse. Kept the
+diversity-weighted set because ancestry coverage makes no assumption about
+mechanism, whereas candidate-gene coverage assumes perchlorate moves through
+anion transporters, which is untested.
+
+What this buys: 16 accessions spanning 7 of 9 ancestry groups, with 84% of
+candidate-gene SNPs polymorphic within the set. A null result in Phase 2 can
+therefore be attributed to the trait rather than to narrow sampling.
+
+Adding Col-0 as a 17th reference accession, outside the 2x2 design, so doses
+and root lengths can be compared with published work.

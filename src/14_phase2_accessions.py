@@ -13,6 +13,17 @@ The experiment has to answer two questions at once, so the selection is a
     prediction: the ranking is expected to fail, and crossing it with salt
     tolerance means a model effect cannot be confused with a salt effect.
 
+Within each cell, accessions are chosen for GENETIC DIVERSITY rather than
+pure extremity. You can only observe variation that is present in the
+accessions you picked: if all 16 happened to carry the same alleles at
+whatever gene matters for perchlorate, the screen would find nothing and you
+could not tell that apart from "perchlorate tolerance does not vary".
+
+Diversity is measured genome-wide (mean pairwise difference across all SNPs),
+which assumes nothing about mechanism. Coverage of anion transporter genes is
+reported as a secondary check but is not optimised for, because nobody has
+shown perchlorate actually moves through them.
+
 The ranking comes from the two models that passed the gate (molybdate and
 iron_def). It is NOT a supported prediction of perchlorate tolerance -- cross-
 trait transfer was not detected. It is generated here only so that Phase 2 can
@@ -21,7 +32,9 @@ test it and, most likely, refute it.
 Run:  python src/14_phase2_accessions.py
 """
 import glob
+import gzip
 import os
+import re
 import numpy as np
 import pandas as pd
 from scipy.stats import rankdata, norm, spearmanr
@@ -29,6 +42,11 @@ from xgboost import XGBRegressor
 
 GATED = ["molybdate", "iron_def"]     # passed the within-trait gate
 PER_CELL = 4                          # accessions per quadrant -> 16 total
+POOL_PER_CELL = 12                    # most extreme candidates to choose from
+ANION_FAMILIES = (r"nitrate transporter|nitrate/peptide|\bNRT\d|\bNPF\d|"
+                  r"sulfate transporter|\bSULTR|chloride channel|\bCLC-|"
+                  r"\bCLCa|slow anion channel|\bSLAC1|\bSLAH\d|\bALMT\d|"
+                  r"malate transporter|anion channel|anion transporter")
 PARAMS = dict(n_estimators=150, max_depth=3, learning_rate=0.05, subsample=0.8,
               colsample_bytree=0.2, tree_method="hist", max_bin=16,
               n_jobs=-1, random_state=0)
@@ -57,6 +75,67 @@ def accession_names():
                 except (ValueError, TypeError):
                     pass
     return out
+
+
+def mean_pairwise(ids, G, pos_of):
+    """Average fraction of SNPs at which two accessions differ."""
+    rows = G[[pos_of[a] for a in ids]].astype(np.int16)
+    n = len(rows)
+    if n < 2:
+        return 0.0
+    tot = 0.0
+    for i in range(n):
+        tot += np.abs(rows[i + 1:] - rows[i]).mean(axis=1).sum()
+    return float(tot / (n * (n - 1) / 2))
+
+
+def pick_diverse(pool, k, G, pos_of):
+    """Greedy: keep the most extreme, then add whoever is least like the rest."""
+    chosen = [pool[0]]
+    while len(chosen) < k and len(chosen) < len(pool):
+        best, best_d = None, -1.0
+        for cand in pool:
+            if cand in chosen:
+                continue
+            d = mean_pairwise(chosen + [cand], G, pos_of)
+            if d > best_d:
+                best, best_d = cand, d
+        chosen.append(best)
+    return chosen
+
+
+def anion_snp_mask(columns):
+    """Which SNP columns sit within 10 kb of an anion transporter gene."""
+    gff = next(iter(sorted(glob.glob("data/*.gff3.gz")) +
+                    sorted(glob.glob("data/*.gff3"))), None)
+    if not gff:
+        return None, 0
+    chrom = np.array([re.match(r"chr(\w+)_", c).group(1) for c in columns])
+    pos = np.array([int(re.match(r"chr\w+_(\d+)", c).group(1)) for c in columns])
+    mask = np.zeros(len(columns), dtype=bool)
+    ngenes = 0
+    opener = gzip.open if gff.endswith(".gz") else open
+    with opener(gff, "rt", encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            if line.startswith("#"):
+                continue
+            f = line.split("\t")
+            if len(f) < 9 or f[2] != "gene":
+                continue
+            attrs = f[8].replace("%20", " ")
+            if not re.search(ANION_FAMILIES, attrs, re.I):
+                continue
+            ngenes += 1
+            c = re.sub(r"^Chr", "", f[0], flags=re.I)
+            s_, e_ = int(f[3]) - 10_000, int(f[4]) + 10_000
+            mask |= (chrom == c) & (pos >= s_) & (pos <= e_)
+    return mask, ngenes
+
+
+def polymorphic(ids, G, pos_of, mask):
+    """How many SNPs in `mask` actually differ within this set of accessions."""
+    rows = G[[pos_of[a] for a in ids]][:, mask]
+    return int((rows.min(axis=0) != rows.max(axis=0)).sum()), int(mask.sum())
 
 
 if __name__ == "__main__":
@@ -105,17 +184,49 @@ if __name__ == "__main__":
     df["salt_group"] = np.where(df["salt_pct"] >= 0.5, "salt_tolerant", "salt_sensitive")
     df["pred_group"] = np.where(df["predicted_pct"] >= 0.5, "pred_tolerant", "pred_sensitive")
 
-    picks = []
+    G = np.ascontiguousarray(X.values, dtype=np.int8)
+    pos_of = {a: i for i, a in enumerate(X.index)}
+    mask, ngenes = anion_snp_mask(X.columns)
+    if mask is None:
+        print("\nNo GFF in data/ - skipping the anion-transporter check.")
+    else:
+        print(f"\nAnion transporter genes found: {ngenes}; "
+              f"SNPs within 10 kb of one: {int(mask.sum())}")
+
+    picks, extreme_only = [], []
     for sg in ["salt_tolerant", "salt_sensitive"]:
         for pg in ["pred_tolerant", "pred_sensitive"]:
             cell = df[(df["salt_group"] == sg) & (df["pred_group"] == pg)].copy()
-            # most extreme corner of this quadrant: furthest from the centre
             cell["extremity"] = ((cell["salt_pct"] - 0.5).abs()
                                  + (cell["predicted_pct"] - 0.5).abs())
-            chosen = cell.nlargest(PER_CELL, "extremity")
+            cell = cell.sort_values("extremity", ascending=False)
+            pool = list(cell.index[:POOL_PER_CELL])
+            extreme_only += pool[:PER_CELL]
+            keep = pick_diverse(pool, PER_CELL, G, pos_of)
+            chosen = cell.loc[keep].copy()
             chosen["cell"] = f"{sg} / {pg}"
             picks.append(chosen)
     sel = pd.concat(picks)
+
+    # ---- did choosing for diversity actually change anything? -------------
+    print("\nSelection check (extremity alone vs extremity + diversity):")
+    rows_cmp = []
+    for label, ids in [("extremity only", extreme_only),
+                       ("extremity + diversity", list(sel.index))]:
+        d = mean_pairwise(ids, G, pos_of)
+        groups = None
+        if os.path.exists("results/pca_coords.csv"):
+            g = pd.read_csv("results/pca_coords.csv", index_col=0)["group"]
+            g.index = g.index.astype(str)
+            groups = g.loc[[i for i in ids if i in g.index]].nunique()
+        poly = polymorphic(ids, G, pos_of, mask)[0] if mask is not None else None
+        rows_cmp.append(dict(selection=label,
+                             mean_pairwise_difference=round(d, 4),
+                             ancestry_groups=groups,
+                             anion_SNPs_varying=poly))
+    cmp_df = pd.DataFrame(rows_cmp)
+    print(cmp_df.to_string(index=False))
+    cmp_df.to_csv("results/phase2_selection_check.csv", index=False)
 
     names = accession_names()
     sel.insert(0, "accession_name", [names.get(i, "?") for i in sel.index])
